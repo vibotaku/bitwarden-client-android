@@ -51,6 +51,13 @@ fun createMockDisplayItemForCipher(
                         requiresPasswordReprompt = true,
                         cipherId = "mockId-$number",
                     ),
+                    ListingItemOverflowAction.VaultAction.SendUsernameClick(
+                        cipherId = "mockId-$number",
+                    ),
+                    ListingItemOverflowAction.VaultAction.SendPasswordClick(
+                        cipherId = "mockId-$number",
+                        requiresPasswordReprompt = true,
+                    ),
                     ListingItemOverflowAction.VaultAction.CopyTotpClick(
                         cipherId = "mockId-$number",
                         requiresPasswordReprompt = true,

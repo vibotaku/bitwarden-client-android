@@ -50,6 +50,11 @@ class CipherListViewExtensionsTest {
                     requiresPasswordReprompt = false,
                     cipherId = id,
                 ),
+                ListingItemOverflowAction.VaultAction.SendUsernameClick(cipherId = id),
+                ListingItemOverflowAction.VaultAction.SendPasswordClick(
+                    cipherId = id,
+                    requiresPasswordReprompt = false,
+                ),
                 ListingItemOverflowAction.VaultAction.CopyTotpClick(
                     cipherId = id,
                     requiresPasswordReprompt = false,
@@ -118,6 +123,7 @@ class CipherListViewExtensionsTest {
         assertEquals(
             listOf(
                 ListingItemOverflowAction.VaultAction.CopyUsernameClick(username = username),
+                ListingItemOverflowAction.VaultAction.SendUsernameClick(cipherId = id),
                 ListingItemOverflowAction.VaultAction.ViewClick(
                     cipherId = id,
                     cipherType = CipherType.LOGIN,

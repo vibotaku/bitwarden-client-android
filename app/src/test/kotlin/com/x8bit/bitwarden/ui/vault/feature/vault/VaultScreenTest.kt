@@ -51,6 +51,7 @@ import com.bitwarden.vault.CipherType
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
@@ -92,6 +93,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToVaultAddItemScreenCalled = false
     private var onNavigateToVaultItemRoute: VaultUnlockedGraph.VaultItemRoute? = null
     private var onNavigateToVaultEditItemArgs: VaultUnlockedGraph.VaultAddEditRoute? = null
+    private var onNavigateToDongleSendRoute: VaultUnlockedGraph.DongleSendRoute? = null
     private var onNavigateToVaultItemListingType: VaultItemListingType? = null
     private var onDimBottomNavBarRequestCalled = false
     private var onNavigateToVerificationCodeScreen = false
@@ -121,6 +123,7 @@ class VaultScreenTest : BitwardenComposeTest() {
                 onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenCalled = true },
                 onNavigateToVaultItemScreen = { onNavigateToVaultItemRoute = it },
                 onNavigateToVaultEditItemScreen = { onNavigateToVaultEditItemArgs = it },
+                onNavigateToDongleSend = { onNavigateToDongleSendRoute = it },
                 onNavigateToVaultItemListingScreen = { onNavigateToVaultItemListingType = it },
                 onDimBottomNavBarRequest = { onDimBottomNavBarRequestCalled = true },
                 onNavigateToVerificationCodeScreen = { onNavigateToVerificationCodeScreen = true },
@@ -1143,6 +1146,17 @@ class VaultScreenTest : BitwardenComposeTest() {
         assertEquals(
             VaultUnlockedGraph.VaultItemRoute(vaultItemId = id, cipherType = type),
             onNavigateToVaultItemRoute,
+        )
+    }
+
+    @Test
+    fun `NavigateToDongleSend event should call onNavigateToDongleSend`() {
+        mutableEventFlow.tryEmit(
+            VaultEvent.NavigateToDongleSend(cipherId = "id1234", field = DongleField.PASSWORD),
+        )
+        assertEquals(
+            VaultUnlockedGraph.DongleSendRoute(cipherId = "id1234", field = DongleField.PASSWORD),
+            onNavigateToDongleSendRoute,
         )
     }
 

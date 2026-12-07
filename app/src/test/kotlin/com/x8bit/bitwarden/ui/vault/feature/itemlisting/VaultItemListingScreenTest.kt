@@ -50,6 +50,7 @@ import com.bitwarden.ui.util.performRemoveAccountClick
 import com.bitwarden.ui.util.performYesDialogButtonClick
 import com.bitwarden.vault.CipherType
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.ui.credentials.manager.CredentialProviderCompletionManager
 import com.x8bit.bitwarden.ui.credentials.manager.model.AssertFido2CredentialResult
@@ -94,6 +95,7 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
     private var onNavigateToViewSendScreenRoute: VaultUnlockedGraph.ViewSendRoute? = null
     private var onNavigateToVaultItemRoute: VaultUnlockedGraph.VaultItemRoute? = null
     private var onNavigateToVaultEditItemScreenArgs: VaultUnlockedGraph.VaultAddEditRoute? = null
+    private var onNavigateToDongleSendRoute: VaultUnlockedGraph.DongleSendRoute? = null
     private var onNavigateToSearchType: SearchType? = null
     private var onNavigateToVaultItemListingScreenType: VaultItemListingType? = null
     private var onNavigateToAddFolderCalled = false
@@ -141,6 +143,7 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
                 onNavigateToViewSendItem = { onNavigateToViewSendScreenRoute = it },
                 onNavigateToSearch = { onNavigateToSearchType = it },
                 onNavigateToVaultEditItemScreen = { onNavigateToVaultEditItemScreenArgs = it },
+                onNavigateToDongleSend = { onNavigateToDongleSendRoute = it },
                 onNavigateToVaultItemListing = { this.onNavigateToVaultItemListingScreenType = it },
                 onNavigateToAddFolder = { folderName ->
                     onNavigateToAddFolderCalled = true
@@ -578,6 +581,20 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
         val searchType = SearchType.Vault.SecureNotes
         mutableEventFlow.tryEmit(VaultItemListingEvent.NavigateToSearchScreen(searchType))
         assertEquals(searchType, onNavigateToSearchType)
+    }
+
+    @Test
+    fun `NavigateToDongleSend should call onNavigateToDongleSend`() {
+        mutableEventFlow.tryEmit(
+            VaultItemListingEvent.NavigateToDongleSend(
+                cipherId = "cipherId",
+                field = DongleField.USERNAME,
+            ),
+        )
+        assertEquals(
+            VaultUnlockedGraph.DongleSendRoute(cipherId = "cipherId", field = DongleField.USERNAME),
+            onNavigateToDongleSendRoute,
+        )
     }
 
     @Test

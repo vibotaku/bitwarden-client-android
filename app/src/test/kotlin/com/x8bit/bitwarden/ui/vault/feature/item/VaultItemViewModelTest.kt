@@ -32,6 +32,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
 import com.x8bit.bitwarden.data.platform.manager.model.OrganizationEvent
@@ -77,6 +78,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -2063,6 +2066,101 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 )
             }
         }
+
+        @Test
+        fun `on SendUsernameClick should emit NavigateToDongleSend`() = runTest {
+            every {
+                mockCipherView.toViewState(
+                    previousState = null,
+                    isPremiumUser = true,
+                    canDelete = true,
+                    canRestore = false,
+                    canAssignToCollections = true,
+                    canEdit = true,
+                    totpCodeItemData = createTotpCodeData(),
+                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    isIconLoadingDisabled = false,
+                    relatedLocations = persistentListOf(),
+                    hasOrganizations = true,
+                    isInAppUpgradeAvailable = false,
+                )
+            } returns createViewState()
+            mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
+            mutableAuthCodeItemFlow.value =
+                DataState.Loaded(data = createVerificationCodeItem())
+            mutableCollectionsStateFlow.value = DataState.Loaded(emptyList())
+            mutableFoldersStateFlow.value = DataState.Loaded(emptyList())
+
+            assertTrue(viewModel.stateFlow.value.canSendUsernameToDongle)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultItemAction.ItemType.Login.SendUsernameClick)
+                assertEquals(
+                    VaultItemEvent.NavigateToDongleSend(
+                        itemId = VAULT_ITEM_ID,
+                        field = DongleField.USERNAME,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+        @Test
+        fun `on SendPasswordClick should emit NavigateToDongleSend`() = runTest {
+            every {
+                mockCipherView.toViewState(
+                    previousState = null,
+                    isPremiumUser = true,
+                    canDelete = true,
+                    canRestore = false,
+                    canAssignToCollections = true,
+                    canEdit = true,
+                    totpCodeItemData = createTotpCodeData(),
+                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    isIconLoadingDisabled = false,
+                    relatedLocations = persistentListOf(),
+                    hasOrganizations = true,
+                    isInAppUpgradeAvailable = false,
+                )
+            } returns createViewState()
+            mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
+            mutableAuthCodeItemFlow.value =
+                DataState.Loaded(data = createVerificationCodeItem())
+            mutableCollectionsStateFlow.value = DataState.Loaded(emptyList())
+            mutableFoldersStateFlow.value = DataState.Loaded(emptyList())
+
+            assertTrue(viewModel.stateFlow.value.canSendPasswordToDongle)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultItemAction.ItemType.Login.SendPasswordClick)
+                assertEquals(
+                    VaultItemEvent.NavigateToDongleSend(
+                        itemId = VAULT_ITEM_ID,
+                        field = DongleField.PASSWORD,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+        @Test
+        fun `on SendPasswordClick should do nothing when the password cannot be viewed`() =
+            runTest {
+                val viewModel = createViewModel(
+                    state = DEFAULT_STATE.copy(
+                        viewState = createViewState(
+                            type = DEFAULT_LOGIN_TYPE.copy(
+                                passwordData = DEFAULT_LOGIN_TYPE.passwordData?.copy(
+                                    canViewPassword = false,
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+                assertFalse(viewModel.stateFlow.value.canSendPasswordToDongle)
+                viewModel.eventFlow.test {
+                    viewModel.trySendAction(VaultItemAction.ItemType.Login.SendPasswordClick)
+                    expectNoEvents()
+                }
+            }
 
         @Test
         fun `on LaunchClick should emit NavigateToUri`() = runTest {

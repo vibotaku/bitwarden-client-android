@@ -76,6 +76,7 @@ import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManagerImpl
 import com.x8bit.bitwarden.data.platform.manager.ciphermatching.CipherMatchingManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
@@ -2653,6 +2654,51 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
                 clipboardManager.setText(
                     text = username,
                     toastDescriptorOverride = BitwardenString.username.asText(),
+                )
+            }
+        }
+
+    @Test
+    fun `OverflowOptionClick Vault SendUsernameClick should emit NavigateToDongleSend`() =
+        runTest {
+            val viewModel = createVaultItemListingViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(
+                    VaultItemListingsAction.OverflowOptionClick(
+                        ListingItemOverflowAction.VaultAction.SendUsernameClick(
+                            cipherId = "cipherId",
+                        ),
+                    ),
+                )
+                assertEquals(
+                    VaultItemListingEvent.NavigateToDongleSend(
+                        cipherId = "cipherId",
+                        field = DongleField.USERNAME,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `OverflowOptionClick Vault SendPasswordClick should emit NavigateToDongleSend`() =
+        runTest {
+            val viewModel = createVaultItemListingViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(
+                    VaultItemListingsAction.OverflowOptionClick(
+                        ListingItemOverflowAction.VaultAction.SendPasswordClick(
+                            cipherId = "cipherId",
+                            requiresPasswordReprompt = true,
+                        ),
+                    ),
+                )
+                assertEquals(
+                    VaultItemListingEvent.NavigateToDongleSend(
+                        cipherId = "cipherId",
+                        field = DongleField.PASSWORD,
+                    ),
+                    awaitItem(),
                 )
             }
         }
