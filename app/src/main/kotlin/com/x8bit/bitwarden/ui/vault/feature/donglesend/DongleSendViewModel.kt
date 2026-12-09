@@ -18,6 +18,7 @@ import com.x8bit.bitwarden.data.platform.manager.dongle.util.toDongleQrCodeOrNul
 import com.x8bit.bitwarden.data.vault.manager.model.GetCipherResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.model.DongleCameraLens
 import com.x8bit.bitwarden.ui.vault.feature.donglesend.util.toMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -93,6 +94,11 @@ class DongleSendViewModel @AssistedInject constructor(
                 handleCameraPermissionResultReceive(action)
             }
 
+            is DongleSendAction.CameraLensClick -> handleCameraLensClick(action)
+            is DongleSendAction.CloseUpCameraAvailabilityReceive -> {
+                handleCloseUpCameraAvailabilityReceive(action)
+            }
+
             is DongleSendAction.QrCodeScanReceive -> handleQrCodeScanReceive(action)
             is DongleSendAction.BluetoothPermissionResultReceive -> {
                 handleBluetoothPermissionResultReceive(action)
@@ -147,6 +153,22 @@ class DongleSendViewModel @AssistedInject constructor(
                 } else {
                     DongleSendState.DialogState.CameraPermissionDenied
                 },
+            )
+        }
+    }
+
+    private fun handleCameraLensClick(action: DongleSendAction.CameraLensClick) {
+        if (action.lens == DongleCameraLens.CLOSE_UP && !state.isCloseUpCameraAvailable) return
+        mutableStateFlow.update { it.copy(cameraLens = action.lens) }
+    }
+
+    private fun handleCloseUpCameraAvailabilityReceive(
+        action: DongleSendAction.CloseUpCameraAvailabilityReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(
+                isCloseUpCameraAvailable = action.isAvailable,
+                cameraLens = if (action.isAvailable) it.cameraLens else DongleCameraLens.NORMAL,
             )
         }
     }
@@ -268,6 +290,9 @@ private fun CipherView.textFor(field: DongleField): String? = when (field) {
  * @property field The field that is sent.
  * @property hasCameraPermission Whether the camera permission has been granted.
  * @property dialog The dialog to show, if any.
+ * @property cameraLens The back camera used to scan.
+ * @property isCloseUpCameraAvailable Whether the phone has a close-up (ultra-wide or macro) back
+ * camera, which shows the Close-up and Normal toggle.
  */
 @Parcelize
 data class DongleSendState(
@@ -275,6 +300,8 @@ data class DongleSendState(
     val field: DongleField,
     val hasCameraPermission: Boolean,
     val dialog: DialogState?,
+    val cameraLens: DongleCameraLens = DongleCameraLens.NORMAL,
+    val isCloseUpCameraAvailable: Boolean = false,
 ) : Parcelable {
     /**
      * The title of the screen.
@@ -379,6 +406,16 @@ sealed class DongleSendAction {
      * The camera permission request finished.
      */
     data class CameraPermissionResultReceive(val isGranted: Boolean) : DongleSendAction()
+
+    /**
+     * The user chose the back camera to scan with.
+     */
+    data class CameraLensClick(val lens: DongleCameraLens) : DongleSendAction()
+
+    /**
+     * The camera preview found whether the phone has a close-up back camera.
+     */
+    data class CloseUpCameraAvailabilityReceive(val isAvailable: Boolean) : DongleSendAction()
 
     /**
      * A QR code was scanned.

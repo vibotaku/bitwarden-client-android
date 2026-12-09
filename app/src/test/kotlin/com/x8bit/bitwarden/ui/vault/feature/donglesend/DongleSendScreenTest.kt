@@ -2,6 +2,8 @@ package com.x8bit.bitwarden.ui.vault.feature.donglesend
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isDialog
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.ui.platform.feature.qrcodescan.util.FakeQrCodeAnalyzer
 import com.bitwarden.ui.platform.manager.IntentManager
@@ -18,6 +21,7 @@ import com.bitwarden.ui.util.assertNoDialogExists
 import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.manager.permissions.FakePermissionManager
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.model.DongleCameraLens
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -152,6 +156,45 @@ class DongleSendScreenTest : BitwardenComposeTest() {
 
         verify {
             viewModel.trySendAction(DongleSendAction.BluetoothPermissionResultReceive(false))
+        }
+    }
+
+    @Test
+    fun `camera toggle should be hidden without a close-up camera`() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Close-up").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Normal").assertDoesNotExist()
+    }
+
+    @Test
+    fun `camera toggle should be displayed with a close-up camera`() {
+        mutableStateFlow.update { it.copy(isCloseUpCameraAvailable = true) }
+        setContent()
+
+        composeTestRule.onNodeWithText("Close-up").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Normal").performScrollTo().assertIsSelected()
+        composeTestRule.onNodeWithText("Close-up").assertIsNotSelected()
+
+        mutableStateFlow.update { it.copy(cameraLens = DongleCameraLens.CLOSE_UP) }
+
+        composeTestRule.onNodeWithText("Close-up").assertIsSelected()
+        composeTestRule.onNodeWithText("Normal").assertIsNotSelected()
+    }
+
+    @Test
+    fun `camera toggle clicks should send CameraLensClick`() {
+        mutableStateFlow.update { it.copy(isCloseUpCameraAvailable = true) }
+        setContent()
+
+        composeTestRule.onNodeWithText("Close-up").performScrollTo().performClick()
+        verify {
+            viewModel.trySendAction(DongleSendAction.CameraLensClick(DongleCameraLens.CLOSE_UP))
+        }
+
+        composeTestRule.onNodeWithText("Normal").performScrollTo().performClick()
+        verify {
+            viewModel.trySendAction(DongleSendAction.CameraLensClick(DongleCameraLens.NORMAL))
         }
     }
 

@@ -1471,4 +1471,9 @@ Do you want to switch to this account?</string>
     <string name="the_dongle_already_received_this_message">The dongle already received this message. Scan the QR code again.</string>
     <string name="the_dongle_is_still_typing">The dongle is still typing. Wait a moment, then scan again.</string>
     <string name="the_dongle_sent_an_unexpected_response">The dongle sent an unexpected response. Nothing may have been typed.</string>
+    <string name="close_up">Close-up</string>
+    <string name="normal">Normal</string>
+    <string name="zoom">Zoom</string>
+    <string name="zoom_ratio_times">%1$s×</string>
+    <string name="tap_the_code_to_focus_pinch_or_drag_the_slider_to_zoom">Tap the code to focus. Pinch or drag the slider to zoom until the code fills the square.</string>
 </resources>

@@ -15,6 +15,7 @@ import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleSendResult
 import com.x8bit.bitwarden.data.vault.manager.model.GetCipherResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.model.DongleCameraLens
 import com.x8bit.bitwarden.ui.vault.feature.donglesend.util.toMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -150,6 +151,67 @@ class DongleSendViewModelTest : BaseViewModelTest() {
             assertEquals(DongleSendEvent.NavigateToAppSettings, awaitItem())
             expectNoEvents()
         }
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `CloseUpCameraAvailabilityReceive should show the camera toggle`() {
+        val viewModel = createViewModel()
+
+        viewModel.trySendAction(
+            DongleSendAction.CloseUpCameraAvailabilityReceive(isAvailable = true),
+        )
+
+        assertEquals(
+            DEFAULT_STATE.copy(isCloseUpCameraAvailable = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `CameraLensClick should switch between the close-up and normal cameras`() {
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(isCloseUpCameraAvailable = true),
+        )
+
+        viewModel.trySendAction(DongleSendAction.CameraLensClick(DongleCameraLens.CLOSE_UP))
+        assertEquals(
+            DEFAULT_STATE.copy(
+                isCloseUpCameraAvailable = true,
+                cameraLens = DongleCameraLens.CLOSE_UP,
+            ),
+            viewModel.stateFlow.value,
+        )
+
+        viewModel.trySendAction(DongleSendAction.CameraLensClick(DongleCameraLens.NORMAL))
+        assertEquals(
+            DEFAULT_STATE.copy(isCloseUpCameraAvailable = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `CameraLensClick for close-up should be ignored without a close-up camera`() {
+        val viewModel = createViewModel()
+
+        viewModel.trySendAction(DongleSendAction.CameraLensClick(DongleCameraLens.CLOSE_UP))
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `CloseUpCameraAvailabilityReceive unavailable should fall back to the normal camera`() {
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(
+                isCloseUpCameraAvailable = true,
+                cameraLens = DongleCameraLens.CLOSE_UP,
+            ),
+        )
+
+        viewModel.trySendAction(
+            DongleSendAction.CloseUpCameraAvailabilityReceive(isAvailable = false),
+        )
+
         assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
