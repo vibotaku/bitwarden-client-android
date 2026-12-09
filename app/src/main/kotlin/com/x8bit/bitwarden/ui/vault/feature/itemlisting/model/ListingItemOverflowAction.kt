@@ -173,6 +173,30 @@ sealed class ListingItemOverflowAction : Parcelable {
         }
 
         /**
+         * Click on the send username overflow option, which sends the username to a dongle.
+         */
+        @Parcelize
+        data class SendUsernameClick(val cipherId: String) : VaultAction() {
+            override val title: Text get() = BitwardenString.send_username.asText()
+            override val requiresPasswordReprompt: Boolean get() = false
+            override val contentDescription: Text get() = title
+            override val speedBump: BitwardenTwoButtonDialogData? get() = null
+        }
+
+        /**
+         * Click on the send password overflow option, which sends the password to a dongle.
+         */
+        @Parcelize
+        data class SendPasswordClick(
+            val cipherId: String,
+            override val requiresPasswordReprompt: Boolean,
+        ) : VaultAction() {
+            override val title: Text get() = BitwardenString.send_password.asText()
+            override val contentDescription: Text get() = title
+            override val speedBump: BitwardenTwoButtonDialogData? get() = null
+        }
+
+        /**
          * Click on the copy TOTP code overflow option.
          */
         @Parcelize

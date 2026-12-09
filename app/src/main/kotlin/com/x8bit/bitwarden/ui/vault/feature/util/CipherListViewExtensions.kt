@@ -37,6 +37,18 @@ fun CipherListView.toOverflowActions(
                         this.viewPassword &&
                             this.copyableFields.contains(CopyableCipherFields.LOGIN_PASSWORD)
                     },
+                this.login?.username
+                    ?.let { ListingItemOverflowAction.VaultAction.SendUsernameClick(cipherId) }
+                    .takeIf { this.copyableFields.contains(CopyableCipherFields.LOGIN_USERNAME) },
+                ListingItemOverflowAction.VaultAction
+                    .SendPasswordClick(
+                        cipherId = cipherId,
+                        requiresPasswordReprompt = hasMasterPassword,
+                    )
+                    .takeIf {
+                        this.viewPassword &&
+                            this.copyableFields.contains(CopyableCipherFields.LOGIN_PASSWORD)
+                    },
                 this.login?.totp
                     ?.let {
                         ListingItemOverflowAction.VaultAction.CopyTotpClick(

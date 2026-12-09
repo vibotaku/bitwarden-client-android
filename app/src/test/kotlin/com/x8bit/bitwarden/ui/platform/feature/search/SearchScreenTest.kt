@@ -25,6 +25,7 @@ import com.bitwarden.ui.util.assertMasterPasswordDialogDisplayed
 import com.bitwarden.ui.util.assertNoDialogExists
 import com.bitwarden.ui.util.isProgressBar
 import com.bitwarden.vault.CipherType
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.manager.util.AppResumeStateManager
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.search.model.AutofillSelectionOption
@@ -70,6 +71,7 @@ class SearchScreenTest : BitwardenComposeTest() {
     private var onNavigateToViewSendRoute: VaultUnlockedGraph.ViewSendRoute? = null
     private var onNavigateToEditCipherRoute: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToViewCipherRoute: VaultUnlockedGraph.VaultItemRoute? = null
+    private var onNavigateToDongleSendRoute: VaultUnlockedGraph.DongleSendRoute? = null
     private var onNavigateToPlanCalled = false
 
     @Before
@@ -85,6 +87,7 @@ class SearchScreenTest : BitwardenComposeTest() {
                 onNavigateToViewSend = { onNavigateToViewSendRoute = it },
                 onNavigateToEditCipher = { onNavigateToEditCipherRoute = it },
                 onNavigateToViewCipher = { onNavigateToViewCipherRoute = it },
+                onNavigateToDongleSend = { onNavigateToDongleSendRoute = it },
                 onNavigateToPlan = { onNavigateToPlanCalled = true },
             )
         }
@@ -136,6 +139,17 @@ class SearchScreenTest : BitwardenComposeTest() {
         )
         mutableEventFlow.tryEmit(SearchEvent.NavigateToEditCipher(cipherId, cipherType))
         assertEquals(route, onNavigateToEditCipherRoute)
+    }
+
+    @Test
+    fun `NavigateToDongleSend should call onNavigateToDongleSend`() {
+        mutableEventFlow.tryEmit(
+            SearchEvent.NavigateToDongleSend(cipherId = "cipherId", field = DongleField.PASSWORD),
+        )
+        assertEquals(
+            VaultUnlockedGraph.DongleSendRoute(cipherId = "cipherId", field = DongleField.PASSWORD),
+            onNavigateToDongleSendRoute,
+        )
     }
 
     @Test
@@ -667,6 +681,7 @@ class SearchScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithText("Edit")
             .assert(hasAnyAncestor(isDialog()))
+            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
         verify(exactly = 1) {
@@ -764,6 +779,7 @@ class SearchScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithText("Edit")
             .assert(hasAnyAncestor(isDialog()))
+            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
 
@@ -792,6 +808,7 @@ class SearchScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithText("Edit")
             .assert(hasAnyAncestor(isDialog()))
+            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
 

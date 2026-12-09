@@ -66,6 +66,7 @@ fun VaultItemScreen(
     onNavigateToVaultAddEditItem: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToMoveToOrganization: (vaultItemId: String, showOnlyCollections: Boolean) -> Unit,
     onNavigateToAttachments: (vaultItemId: String) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToPasswordHistory: (vaultItemId: String) -> Unit,
     onNavigateToPreviewAttachment: (route: VaultUnlockedGraph.PreviewAttachmentRoute) -> Unit,
     onNavigateToPlan: () -> Unit,
@@ -107,6 +108,15 @@ fun VaultItemScreen(
             VaultItemEvent.NavigateToPlanModal -> onNavigateToPlan()
 
             is VaultItemEvent.NavigateToAttachments -> onNavigateToAttachments(event.itemId)
+
+            is VaultItemEvent.NavigateToDongleSend -> {
+                onNavigateToDongleSend(
+                    VaultUnlockedGraph.DongleSendRoute(
+                        cipherId = event.itemId,
+                        field = event.field,
+                    ),
+                )
+            }
 
             is VaultItemEvent.NavigateToMoveToOrganization -> {
                 onNavigateToMoveToOrganization(event.itemId, false)
@@ -186,6 +196,24 @@ fun VaultItemScreen(
                     }
                     BitwardenOverflowActionItem(
                         menuItemDataList = persistentListOfNotNull(
+                            OverflowMenuItemData(
+                                text = stringResource(id = BitwardenString.send_username),
+                                onClick = {
+                                    viewModel.trySendAction(
+                                        VaultItemAction.ItemType.Login.SendUsernameClick,
+                                    )
+                                },
+                            )
+                                .takeIf { state.canSendUsernameToDongle },
+                            OverflowMenuItemData(
+                                text = stringResource(id = BitwardenString.send_password),
+                                onClick = {
+                                    viewModel.trySendAction(
+                                        VaultItemAction.ItemType.Login.SendPasswordClick,
+                                    )
+                                },
+                            )
+                                .takeIf { state.canSendPasswordToDongle },
                             OverflowMenuItemData(
                                 text = stringResource(id = BitwardenString.attachments),
                                 onClick = {

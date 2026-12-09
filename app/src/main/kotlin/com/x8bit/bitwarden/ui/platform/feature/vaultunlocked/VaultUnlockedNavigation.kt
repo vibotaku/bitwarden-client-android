@@ -54,6 +54,8 @@ import com.x8bit.bitwarden.ui.vault.feature.attachments.preview.navigateToPrevie
 import com.x8bit.bitwarden.ui.vault.feature.attachments.preview.previewAttachmentDestination
 import com.x8bit.bitwarden.ui.vault.feature.cardscanner.cardScanDestination
 import com.x8bit.bitwarden.ui.vault.feature.cardscanner.navigateToCardScanScreen
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.dongleSendDestination
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.navigateToDongleSend
 import com.x8bit.bitwarden.ui.vault.feature.importlogins.importLoginsScreenDestination
 import com.x8bit.bitwarden.ui.vault.feature.item.navigateToVaultItem
 import com.x8bit.bitwarden.ui.vault.feature.item.vaultItemDestination
@@ -102,6 +104,7 @@ private fun EntryProviderScope<VaultUnlockedGraph>.vaultUnlockedDestinations(
         onNavigateToVaultEditItemScreen = {
             navigationController.navigateToVaultAddEdit(route = it)
         },
+        onNavigateToDongleSend = { navigationController.navigateToDongleSend(route = it) },
         onNavigateToAddFolderScreen = {
             navigationController.navigateToFolderAddEdit(
                 folderAddEditType = FolderAddEditType.AddItem,
@@ -183,6 +186,7 @@ private fun EntryProviderScope<VaultUnlockedGraph>.vaultUnlockedDestinations(
             )
         },
         onNavigateToAttachments = { navigationController.navigateToAttachment(cipherId = it) },
+        onNavigateToDongleSend = { navigationController.navigateToDongleSend(route = it) },
         onNavigateToPasswordHistory = {
             navigationController.navigateToPasswordHistory(
                 passwordHistoryMode = GeneratorPasswordHistoryMode.Item(itemId = it),
@@ -200,6 +204,9 @@ private fun EntryProviderScope<VaultUnlockedGraph>.vaultUnlockedDestinations(
         onNavigateToManualCodeEntryScreen = {
             navigationController.replaceLast(route = VaultUnlockedGraph.ManualCodeEntryRoute)
         },
+        onNavigateBack = { navigationController.navigateBack() },
+    )
+    dongleSendDestination(
         onNavigateBack = { navigationController.navigateBack() },
     )
     vaultManualCodeEntryDestination(
@@ -245,6 +252,7 @@ private fun EntryProviderScope<VaultUnlockedGraph>.vaultUnlockedDestinations(
         onNavigateToViewSend = { navigationController.navigateToViewSend(route = it) },
         onNavigateToEditCipher = { navigationController.navigateToVaultAddEdit(route = it) },
         onNavigateToViewCipher = { navigationController.navigateToVaultItem(route = it) },
+        onNavigateToDongleSend = { navigationController.navigateToDongleSend(route = it) },
         onNavigateToPlan = { navigationController.navigateToPlanModal() },
     )
     attachmentDestination(

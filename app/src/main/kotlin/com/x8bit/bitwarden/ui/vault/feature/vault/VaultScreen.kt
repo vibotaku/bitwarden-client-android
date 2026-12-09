@@ -89,6 +89,7 @@ fun VaultScreen(
     onNavigateToVaultAddItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToVaultItemScreen: (route: VaultUnlockedGraph.VaultItemRoute) -> Unit,
     onNavigateToVaultEditItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToVerificationCodeScreen: () -> Unit,
     onNavigateToVaultItemListingScreen: (vaultItemType: VaultItemListingType) -> Unit,
     onNavigateToSearchVault: (searchType: SearchType.Vault) -> Unit,
@@ -143,6 +144,15 @@ fun VaultScreen(
 
             is VaultEvent.NavigateToVerificationCodeScreen -> {
                 onNavigateToVerificationCodeScreen()
+            }
+
+            is VaultEvent.NavigateToDongleSend -> {
+                onNavigateToDongleSend(
+                    VaultUnlockedGraph.DongleSendRoute(
+                        cipherId = event.cipherId,
+                        field = event.field,
+                    ),
+                )
             }
 
             is VaultEvent.NavigateToVaultItem -> {

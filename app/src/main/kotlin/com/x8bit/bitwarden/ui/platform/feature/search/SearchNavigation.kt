@@ -20,6 +20,7 @@ fun EntryProviderScope<VaultUnlockedGraph>.searchDestination(
     onNavigateToViewSend: (route: VaultUnlockedGraph.ViewSendRoute) -> Unit,
     onNavigateToEditCipher: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToViewCipher: (route: VaultUnlockedGraph.VaultItemRoute) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToPlan: () -> Unit,
 ) {
     slideUpEntry<VaultUnlockedGraph.SearchRoute> { route ->
@@ -32,6 +33,7 @@ fun EntryProviderScope<VaultUnlockedGraph>.searchDestination(
             onNavigateToViewSend = onNavigateToViewSend,
             onNavigateToEditCipher = onNavigateToEditCipher,
             onNavigateToViewCipher = onNavigateToViewCipher,
+            onNavigateToDongleSend = onNavigateToDongleSend,
             onNavigateToPlan = onNavigateToPlan,
         )
     }

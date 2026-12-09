@@ -19,6 +19,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
     onNavigateToVaultAddItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToVaultItemScreen: (route: VaultUnlockedGraph.VaultItemRoute) -> Unit,
     onNavigateToVaultEditItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToSearchVault: (searchType: SearchType.Vault) -> Unit,
     onDimBottomNavBarRequest: (shouldDim: Boolean) -> Unit,
     onNavigateToImportLogins: () -> Unit,
@@ -33,6 +34,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
         onNavigateToVaultAddItemScreen = onNavigateToVaultAddItemScreen,
         onNavigateToVaultItemScreen = onNavigateToVaultItemScreen,
         onNavigateToVaultEditItemScreen = onNavigateToVaultEditItemScreen,
+        onNavigateToDongleSend = onNavigateToDongleSend,
         onNavigateToVaultItemListingScreen = {
             navigationController.navigateToVaultItemListing(vaultItemListingType = it)
         },
@@ -55,6 +57,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
         onNavigateToVaultAddItemScreen = onNavigateToVaultAddItemScreen,
         onNavigateToSearchVault = onNavigateToSearchVault,
         onNavigateToVaultEditItemScreen = onNavigateToVaultEditItemScreen,
+        onNavigateToDongleSend = onNavigateToDongleSend,
         onNavigateToVaultItemListing = {
             navigationController.navigateToVaultItemListing(vaultItemListingType = it)
         },

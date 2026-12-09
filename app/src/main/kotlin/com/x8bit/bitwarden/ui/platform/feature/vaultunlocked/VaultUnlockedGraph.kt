@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.ui.platform.feature.vaultunlocked
 
 import androidx.navigation3.runtime.NavKey
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.PlanMode
 import com.x8bit.bitwarden.ui.platform.feature.search.model.SearchType
 import com.x8bit.bitwarden.ui.platform.feature.settings.folders.model.FolderAddEditType
@@ -97,6 +98,16 @@ sealed class VaultUnlockedGraph : NavKey {
      */
     @Serializable
     data object QrCodeScanRoute : VaultUnlockedGraph()
+
+    /**
+     * The type-safe route for the screen that scans a dongle's QR code and sends a login field to
+     * it.
+     */
+    @Serializable
+    data class DongleSendRoute(
+        val cipherId: String,
+        val field: DongleField,
+    ) : VaultUnlockedGraph()
 
     /**
      * The type-safe route for the manual code entry screen.

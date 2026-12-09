@@ -41,6 +41,7 @@ import com.bitwarden.ui.util.isProgressBar
 import com.bitwarden.ui.util.onFirstNodeWithTextAfterScroll
 import com.bitwarden.ui.util.onNodeWithContentDescriptionAfterScroll
 import com.bitwarden.ui.util.onNodeWithTextAfterScroll
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
@@ -73,6 +74,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
     private var onNavigateToVaultEditItemArgs: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToMoveToOrganizationItemId: String? = null
     private var onNavigateToAttachmentsId: String? = null
+    private var onNavigateToDongleSendRoute: VaultUnlockedGraph.DongleSendRoute? = null
     private var onNavigateToPasswordHistoryId: String? = null
     private var onNavigateToPreviewAttachment: VaultUnlockedGraph.PreviewAttachmentRoute? = null
     private var onNavigateToPlanCalled = false
@@ -100,6 +102,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
                     onNavigateToMoveToOrganizationItemId = id
                 },
                 onNavigateToAttachments = { onNavigateToAttachmentsId = it },
+                onNavigateToDongleSend = { onNavigateToDongleSendRoute = it },
                 onNavigateToPasswordHistory = { onNavigateToPasswordHistoryId = it },
                 onNavigateToPreviewAttachment = { onNavigateToPreviewAttachment = it },
                 onNavigateToPlan = { onNavigateToPlanCalled = true },
@@ -132,6 +135,17 @@ class VaultItemScreenTest : BitwardenComposeTest() {
         val id = "id1234"
         mutableEventFlow.tryEmit(VaultItemEvent.NavigateToMoveToOrganization(itemId = id))
         assertEquals(id, onNavigateToMoveToOrganizationItemId)
+    }
+
+    @Test
+    fun `NavigateToDongleSend event should invoke onNavigateToDongleSend`() {
+        mutableEventFlow.tryEmit(
+            VaultItemEvent.NavigateToDongleSend(itemId = "id1234", field = DongleField.USERNAME),
+        )
+        assertEquals(
+            VaultUnlockedGraph.DongleSendRoute(cipherId = "id1234", field = DongleField.USERNAME),
+            onNavigateToDongleSendRoute,
+        )
     }
 
     @Test
@@ -1275,6 +1289,50 @@ class VaultItemScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithContentDescription("Hide")
             .assertDoesNotExist()
+    }
+
+    @Test
+    fun `menu Send username and Send password options should send their actions`() {
+        mutableStateFlow.update { it.copy(viewState = DEFAULT_LOGIN_VIEW_STATE) }
+
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule
+            .onAllNodesWithText("Send username")
+            .filterToOne(hasAnyAncestor(isPopup()))
+            .performClick()
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultItemAction.ItemType.Login.SendUsernameClick)
+        }
+
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule
+            .onAllNodesWithText("Send password")
+            .filterToOne(hasAnyAncestor(isPopup()))
+            .performClick()
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultItemAction.ItemType.Login.SendPasswordClick)
+        }
+    }
+
+    @Test
+    fun `menu Send options should not be displayed without a username or password`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    type = DEFAULT_LOGIN.copy(username = null, passwordData = null),
+                ),
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule
+            .onAllNodesWithText("Send username")
+            .filter(hasAnyAncestor(isPopup()))
+            .assertCountEquals(0)
+        composeTestRule
+            .onAllNodesWithText("Send password")
+            .filter(hasAnyAncestor(isPopup()))
+            .assertCountEquals(0)
     }
 
     @Test

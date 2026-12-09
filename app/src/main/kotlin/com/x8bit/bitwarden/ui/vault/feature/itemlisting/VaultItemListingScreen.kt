@@ -74,6 +74,7 @@ fun VaultItemListingScreen(
     onNavigateBack: () -> Unit,
     onNavigateToVaultItemScreen: (route: VaultUnlockedGraph.VaultItemRoute) -> Unit,
     onNavigateToVaultEditItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToVaultItemListing: (vaultItemListingType: VaultItemListingType) -> Unit,
     onNavigateToVaultAddItemScreen: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToAddFolder: (selectedFolderId: String?) -> Unit,
@@ -102,6 +103,15 @@ fun VaultItemListingScreen(
     EventsEffect(viewModel = viewModel) { event ->
         when (event) {
             is VaultItemListingEvent.NavigateBack -> onNavigateBack()
+
+            is VaultItemListingEvent.NavigateToDongleSend -> {
+                onNavigateToDongleSend(
+                    VaultUnlockedGraph.DongleSendRoute(
+                        cipherId = event.cipherId,
+                        field = event.field,
+                    ),
+                )
+            }
 
             is VaultItemListingEvent.NavigateToVaultItem -> {
                 onNavigateToVaultItemScreen(VaultUnlockedGraph.VaultItemRoute(event.id, event.type))

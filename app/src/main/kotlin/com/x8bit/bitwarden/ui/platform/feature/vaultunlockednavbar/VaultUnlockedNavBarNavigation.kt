@@ -45,6 +45,7 @@ import com.x8bit.bitwarden.ui.tools.feature.send.addedit.navigateToAddEditSend
 import com.x8bit.bitwarden.ui.tools.feature.send.sendDestinations
 import com.x8bit.bitwarden.ui.tools.feature.send.viewsend.navigateToViewSend
 import com.x8bit.bitwarden.ui.vault.feature.addedit.navigateToVaultAddEdit
+import com.x8bit.bitwarden.ui.vault.feature.donglesend.navigateToDongleSend
 import com.x8bit.bitwarden.ui.vault.feature.importlogins.navigateToImportLoginsScreen
 import com.x8bit.bitwarden.ui.vault.feature.item.navigateToVaultItem
 import com.x8bit.bitwarden.ui.vault.feature.vault.VaultGraph
@@ -133,6 +134,9 @@ private fun VaultUnlockedNavBarNavigationControllers.vaultEntryProvider(
         },
         onNavigateToVaultEditItemScreen = {
             vaultUnlockedNavigationController.navigateToVaultAddEdit(route = it)
+        },
+        onNavigateToDongleSend = {
+            vaultUnlockedNavigationController.navigateToDongleSend(route = it)
         },
         onNavigateToSearchVault = {
             vaultUnlockedNavigationController.navigateToSearch(searchType = it)

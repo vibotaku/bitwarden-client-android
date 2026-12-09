@@ -33,6 +33,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
 import com.x8bit.bitwarden.data.platform.manager.model.OrganizationEvent
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
@@ -687,6 +688,14 @@ class VaultItemViewModel @AssistedInject constructor(
                 handleCopyUsernameClick()
             }
 
+            is VaultItemAction.ItemType.Login.SendUsernameClick -> {
+                handleSendToDongleClick(DongleField.USERNAME)
+            }
+
+            is VaultItemAction.ItemType.Login.SendPasswordClick -> {
+                handleSendToDongleClick(DongleField.PASSWORD)
+            }
+
             is VaultItemAction.ItemType.Login.LaunchClick -> {
                 handleLaunchClick(action)
             }
@@ -753,6 +762,15 @@ class VaultItemViewModel @AssistedInject constructor(
                 toastDescriptorOverride = BitwardenString.username.asText(),
             )
         }
+    }
+
+    private fun handleSendToDongleClick(field: DongleField) {
+        val canSend = when (field) {
+            DongleField.USERNAME -> state.canSendUsernameToDongle
+            DongleField.PASSWORD -> state.canSendPasswordToDongle
+        }
+        if (!canSend) return
+        sendEvent(VaultItemEvent.NavigateToDongleSend(itemId = state.vaultItemId, field = field))
     }
 
     private fun handleLaunchClick(
@@ -1923,6 +1941,21 @@ data class VaultItemState(
             ?.canDelete == true
 
     /**
+     * Whether the login's username can be sent to a dongle (the same rule as copying it).
+     */
+    val canSendUsernameToDongle: Boolean
+        get() = (viewState.asContentOrNull()?.type as? ViewState.Content.ItemType.Login)
+            ?.username != null
+
+    /**
+     * Whether the login's password can be sent to a dongle (the same rule as copying it).
+     */
+    val canSendPasswordToDongle: Boolean
+        get() = (viewState.asContentOrNull()?.type as? ViewState.Content.ItemType.Login)
+            ?.passwordData
+            ?.canViewPassword == true
+
+    /**
      * Whether the cipher can be deleted.
      */
     val canRestore: Boolean
@@ -2524,6 +2557,15 @@ sealed class VaultItemEvent {
     ) : VaultItemEvent()
 
     /**
+     * Navigates to the screen that scans a dongle's QR code and sends the [field] of the item
+     * with the given [itemId] to it.
+     */
+    data class NavigateToDongleSend(
+        val itemId: String,
+        val field: DongleField,
+    ) : VaultItemEvent()
+
+    /**
      * Navigates to the move to organization screen.
      */
     data class NavigateToMoveToOrganization(
@@ -2773,6 +2815,16 @@ sealed class VaultItemAction {
              * The user has clicked the copy button for the username.
              */
             data object CopyUsernameClick : Login()
+
+            /**
+             * The user has clicked the send username option, which sends it to a dongle.
+             */
+            data object SendUsernameClick : Login()
+
+            /**
+             * The user has clicked the send password option, which sends it to a dongle.
+             */
+            data object SendPasswordClick : Login()
 
             /**
              * The user has clicked the launch button for a URI.

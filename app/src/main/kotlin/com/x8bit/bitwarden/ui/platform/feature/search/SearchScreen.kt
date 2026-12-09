@@ -52,6 +52,7 @@ fun SearchScreen(
     onNavigateToViewSend: (route: VaultUnlockedGraph.ViewSendRoute) -> Unit,
     onNavigateToEditCipher: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateToViewCipher: (route: VaultUnlockedGraph.VaultItemRoute) -> Unit,
+    onNavigateToDongleSend: (route: VaultUnlockedGraph.DongleSendRoute) -> Unit,
     onNavigateToPlan: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
     viewModel: SearchViewModel,
@@ -95,6 +96,15 @@ fun SearchScreen(
                     VaultUnlockedGraph.VaultAddEditRoute(
                         vaultAddEditType = VaultAddEditType.EditItem(vaultItemId = event.cipherId),
                         vaultItemCipherType = event.cipherType,
+                    ),
+                )
+            }
+
+            is SearchEvent.NavigateToDongleSend -> {
+                onNavigateToDongleSend(
+                    VaultUnlockedGraph.DongleSendRoute(
+                        cipherId = event.cipherId,
+                        field = event.field,
                     ),
                 )
             }

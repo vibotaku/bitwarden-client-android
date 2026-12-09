@@ -46,6 +46,7 @@ import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
+import com.x8bit.bitwarden.data.platform.manager.dongle.model.DongleField
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
 import com.x8bit.bitwarden.data.platform.manager.model.OrganizationEvent
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
@@ -907,6 +908,14 @@ class VaultViewModel @Inject constructor(
                 handleCopyUsernameClick(overflowAction)
             }
 
+            is ListingItemOverflowAction.VaultAction.SendUsernameClick -> {
+                handleSendToDongleClick(overflowAction.cipherId, DongleField.USERNAME)
+            }
+
+            is ListingItemOverflowAction.VaultAction.SendPasswordClick -> {
+                handleSendToDongleClick(overflowAction.cipherId, DongleField.PASSWORD)
+            }
+
             is ListingItemOverflowAction.VaultAction.EditClick -> {
                 handleEditClick(overflowAction)
             }
@@ -1101,6 +1110,10 @@ class VaultViewModel @Inject constructor(
             text = action.username,
             toastDescriptorOverride = BitwardenString.username.asText(),
         )
+    }
+
+    private fun handleSendToDongleClick(cipherId: String, field: DongleField) {
+        sendEvent(VaultEvent.NavigateToDongleSend(cipherId = cipherId, field = field))
     }
 
     private fun handleEditClick(action: ListingItemOverflowAction.VaultAction.EditClick) {
@@ -2637,6 +2650,15 @@ sealed class VaultEvent {
     data class NavigateToEditVaultItem(
         val itemId: String,
         val type: VaultItemCipherType,
+    ) : VaultEvent()
+
+    /**
+     * Navigate to the screen that scans a dongle's QR code and sends the [field] of the cipher
+     * with the given [cipherId] to it.
+     */
+    data class NavigateToDongleSend(
+        val cipherId: String,
+        val field: DongleField,
     ) : VaultEvent()
 
     /**
