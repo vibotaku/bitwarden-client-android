@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.ui.platform.feature.debugmenu.manager
 
 import android.view.InputEvent
-import android.view.KeyEvent
 import android.view.MotionEvent
 import com.x8bit.bitwarden.data.platform.repository.DebugMenuRepository
 
@@ -9,7 +8,11 @@ private const val TAP_TIME_THRESHOLD_MILLIS = 500
 private const val POINTERS_REQUIRED = 3
 
 /**
- * Default implementation of the [DebugMenuLaunchManager]
+ * Default implementation of the [DebugMenuLaunchManager].
+ *
+ * Only a three-finger tap opens the debug menu. Key events never do, so text typed by a
+ * hardware keyboard (such as a USB keyboard dongle typing a password) always reaches the
+ * focused field.
  */
 class DebugLaunchManagerImpl(
     private val debugMenuRepository: DebugMenuRepository,
@@ -22,7 +25,6 @@ class DebugLaunchManagerImpl(
         action: () -> Unit,
     ): Boolean {
         val shouldTakeAction = when (event) {
-            is KeyEvent -> event.debugTrigger()
             is MotionEvent -> shouldHandleMotionEvent(event)
             else -> false
         }
@@ -50,15 +52,6 @@ class DebugLaunchManagerImpl(
         return event.eventTime - tapEventQueue.first() < TAP_TIME_THRESHOLD_MILLIS &&
             tapEventQueue.size >= POINTERS_REQUIRED
     }
-
-    /**
-     * This is the equivalent of the entry of `shift` + `~` on a US keyboard.
-     */
-    private fun KeyEvent.debugTrigger(): Boolean =
-        action == KeyEvent.ACTION_DOWN &&
-            keyCode == KeyEvent.KEYCODE_GRAVE &&
-            isShiftPressed &&
-            debugMenuRepository.isDebugMenuEnabled
 
     private fun MotionEvent.debugTrigger(): Boolean =
         action and MotionEvent.ACTION_MASK == MotionEvent.ACTION_POINTER_DOWN &&
