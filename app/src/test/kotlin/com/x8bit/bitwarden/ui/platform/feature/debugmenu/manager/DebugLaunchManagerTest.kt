@@ -9,6 +9,11 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+/**
+ * Upper bound for key codes in the key event test; covers every key code Android defines today.
+ */
+private const val MAX_KEY_CODE = 400
+
 class DebugLaunchManagerTest {
 
     private val mockDebugMenuRepository = mockk<DebugMenuRepository>(relaxed = true) {
@@ -32,12 +37,39 @@ class DebugLaunchManagerTest {
     private val debugLaunchManager =
         DebugLaunchManagerImpl(debugMenuRepository = mockDebugMenuRepository)
 
+    @Suppress("MaxLineLength")
     @Test
-    fun `actionOnInputEvent should return true when KeyEvent is debug trigger`() {
+    fun `actionOnInputEvent should return false and not open the debug menu for shift + grave KeyEvent`() {
+        // Shift + grave is how a hardware keyboard types `~`, for example in a password.
         assertFalse(actionHasBeenCalled)
         val result = debugLaunchManager.actionOnInputEvent(event = mockKeyEvent, action = action)
-        assertTrue(result)
-        assertTrue(actionHasBeenCalled)
+        assertFalse(result)
+        assertFalse(actionHasBeenCalled)
+    }
+
+    @Test
+    fun `actionOnInputEvent should return false for every KeyEvent`() {
+        var keyAction = KeyEvent.ACTION_DOWN
+        var code = KeyEvent.KEYCODE_UNKNOWN
+        var shift = false
+        val keyEvent = mockk<KeyEvent>(relaxed = true) {
+            every { action } answers { keyAction }
+            every { keyCode } answers { code }
+            every { isShiftPressed } answers { shift }
+        }
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { a ->
+            (KeyEvent.KEYCODE_UNKNOWN..MAX_KEY_CODE).forEach { c ->
+                listOf(true, false).forEach { s ->
+                    keyAction = a
+                    code = c
+                    shift = s
+                    assertFalse(
+                        debugLaunchManager.actionOnInputEvent(event = keyEvent, action = action),
+                    )
+                }
+            }
+        }
+        assertFalse(actionHasBeenCalled)
     }
 
     @Suppress("MaxLineLength")
@@ -55,21 +87,9 @@ class DebugLaunchManagerTest {
     fun `actionOnInputEvent should return false when debug menu is not enabled`() {
         every { mockDebugMenuRepository.isDebugMenuEnabled } returns false
         assertFalse(actionHasBeenCalled)
-        val result = debugLaunchManager.actionOnInputEvent(event = mockKeyEvent, action = action)
-        assertFalse(result)
-        assertFalse(actionHasBeenCalled)
-    }
-
-    @Test
-    fun `actionOnInputEvent should return false when key event is not debug trigger`() {
-        assertFalse(actionHasBeenCalled)
-        val result = debugLaunchManager
-            .actionOnInputEvent(
-                event = mockKeyEvent.apply {
-                    every { action } returns KeyEvent.ACTION_UP
-                },
-                action = action,
-            )
+        debugLaunchManager.actionOnInputEvent(event = mockMotionEvent, action = action)
+        debugLaunchManager.actionOnInputEvent(event = mockMotionEvent, action = action)
+        val result = debugLaunchManager.actionOnInputEvent(event = mockMotionEvent, action = action)
         assertFalse(result)
         assertFalse(actionHasBeenCalled)
     }
